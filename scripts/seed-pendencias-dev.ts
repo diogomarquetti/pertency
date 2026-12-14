@@ -22,17 +22,21 @@
  *   pnpm seed:pendencias            cria/atualiza
  *   pnpm seed:pendencias --reset    apaga tudo o que o seed criou
  *
- * Exige no .env.local (o script recusa rodar sem eles):
+ * Só roda no banco de desenvolvimento (lib/ambiente.ts, docs/ambientes.md).
+ * Exige no .env.development.local (o script recusa rodar sem eles):
+ *   PERTENCY_ENV=development
  *   PERTENCY_ALLOW_SEED=1
  *   SUPABASE_DEV_PROJECT_REF=<ref do projeto de dev>  — precisa bater com NEXT_PUBLIC_SUPABASE_URL
  *   SEED_DEV_PASSWORD=<senha dos usuários de teste, mín. 8 caracteres>
  *   SUPABASE_SERVICE_ROLE_KEY
  */
-process.loadEnvFile(".env.local");
-
 import { createClient } from "@supabase/supabase-js";
 
 import { ORGANIZACOES_CONFIG } from "../lib/ofertas-config";
+import { carregarAmbienteDev, exigirAmbienteDev } from "./ambiente";
+import { garantirComponentesCurriculares } from "./referencias-dev";
+
+carregarAmbienteDev();
 
 const ESCOLA_NOME = "Escola Especializada Caminhos";
 
@@ -76,6 +80,8 @@ function abortar(mensagem: string): never {
  * Supabase declarado como de desenvolvimento (ou um Supabase local).
  */
 function checarAmbiente() {
+  exigirAmbienteDev();
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -86,10 +92,10 @@ function checarAmbiente() {
     abortar("Ambiente de produção — o seed não roda aqui.");
   }
   if (process.env.PERTENCY_ALLOW_SEED !== "1") {
-    abortar("Defina PERTENCY_ALLOW_SEED=1 no .env.local para permitir o seed.");
+    abortar("Defina PERTENCY_ALLOW_SEED=1 no .env.development.local para permitir o seed.");
   }
   if (!url || !serviceRoleKey || !anonKey) {
-    abortar("Faltam NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY ou SUPABASE_SERVICE_ROLE_KEY em .env.local.");
+    abortar("Faltam NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY ou SUPABASE_SERVICE_ROLE_KEY em .env.development.local.");
   }
   if (!devRef) {
     abortar("Defina SUPABASE_DEV_PROJECT_REF com o ref do projeto Supabase de desenvolvimento.");
@@ -101,7 +107,7 @@ function checarAmbiente() {
     abortar(`NEXT_PUBLIC_SUPABASE_URL (${host}) não é o projeto de dev declarado (${devRef}).`);
   }
   if (!senha || senha.length < 8) {
-    abortar("Defina SEED_DEV_PASSWORD (mín. 8 caracteres) no .env.local.");
+    abortar("Defina SEED_DEV_PASSWORD (mín. 8 caracteres) no .env.development.local.");
   }
 
   return { url, serviceRoleKey, anonKey, senha };
@@ -993,6 +999,7 @@ async function main() {
     return;
   }
 
+  await garantirComponentesCurriculares(supabase);
   console.log("Escola:");
   const escolaId = await garantirEscola(supabase);
   const refs = await garantirReferencias(supabase, escolaId);
@@ -1002,7 +1009,7 @@ async function main() {
   await garantirAtivos(supabase, escolaId, refs, usuarios);
   await garantirNotificacoes(supabase, escolaId, usuarios);
 
-  console.log("\nPronto. Senha de todos os usuários: SEED_DEV_PASSWORD do .env.local.");
+  console.log("\nPronto. Senha de todos os usuários: SEED_DEV_PASSWORD do .env.development.local.");
 }
 
 main().catch((error) => {

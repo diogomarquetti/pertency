@@ -14,6 +14,7 @@
  *   pnpm migracao:storage --inventario   só lista buckets, arquivos e tamanho da origem
  *   pnpm migracao:storage                copia tudo para o destino
  */
+import { exigirAmbienteDev } from "../ambiente";
 import { clienteDestino, clienteOrigem, listarArquivos, urlDestino, urlOrigem } from "./clientes";
 
 const SIMULTANEOS = 4;
@@ -24,6 +25,8 @@ function mb(bytes: number) {
 
 async function main() {
   const inventario = process.argv.includes("--inventario");
+  // A cópia grava no destino: só passa se ele for um banco de desenvolvimento.
+  if (!inventario) exigirAmbienteDev(urlDestino());
   const origem = clienteOrigem();
   const destino = inventario ? null : clienteDestino();
 

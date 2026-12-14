@@ -9,14 +9,18 @@
  * usuário de alguma escola, recusa — conta de operador e conta de escola não
  * se misturam (ver migration 20261029120000_operadores_plataforma.sql).
  *
+ * Só roda no banco de desenvolvimento (lib/ambiente.ts, docs/ambientes.md).
+ *
  * Uso: pnpm bootstrap:operador <email> "<nome completo>" [--origin https://admin.pertency.com.br]
  * (sem --origin, o link aponta para http://localhost:3000)
  */
-process.loadEnvFile(".env.local");
-
 import { createClient } from "@supabase/supabase-js";
 
-// Mesmo motivo de scripts/bootstrap-dev.ts: lib/supabase/admin.ts tem
+import { carregarAmbienteDev, exigirAmbienteDev } from "./ambiente";
+
+carregarAmbienteDev();
+
+// Não importa lib/supabase/admin.ts porque ele tem
 // `import "server-only"`, que quebra fora do bundler do Next.
 function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -24,7 +28,7 @@ function createAdminClient() {
 
   if (!url || !serviceRoleKey) {
     throw new Error(
-      "Faltam NEXT_PUBLIC_SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY em .env.local",
+      "Faltam NEXT_PUBLIC_SUPABASE_URL ou SUPABASE_SERVICE_ROLE_KEY em .env.development.local",
     );
   }
 
@@ -59,6 +63,7 @@ async function buscarUsuarioAuth(supabase: ReturnType<typeof createAdminClient>,
 }
 
 async function main() {
+  exigirAmbienteDev();
   const { email, nome, origin } = lerArgumentos();
   const supabase = createAdminClient();
 
