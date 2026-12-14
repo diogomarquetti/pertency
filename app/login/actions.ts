@@ -20,13 +20,25 @@ export async function login(values: LoginValues) {
     return { error: "E-mail ou senha incorretos." };
   }
 
-  const { data: perfil } = await supabase
+  const { data: perfil, error: perfilError } = await supabase
     .from("usuarios")
     .select("status")
     .eq("id", signInData.user.id)
     .maybeSingle();
 
-  if (!perfil || perfil.status !== "ativo") {
+  if (perfilError) {
+    // Só código e mensagem do banco (sem e-mail nem dado pessoal), para achar a causa nos logs.
+    console.error("[login] falha ao ler o perfil:", perfilError.code, perfilError.message);
+    await supabase.auth.signOut();
+    return { error: "Não foi possível verificar seu acesso agora. Tente novamente em instantes." };
+  }
+
+  if (!perfil) {
+    await supabase.auth.signOut();
+    return { error: "Esta conta não tem acesso ao app das escolas. Contate o administrador." };
+  }
+
+  if (perfil.status !== "ativo") {
     await supabase.auth.signOut();
     return { error: "Usuário inativo. Contate o administrador." };
   }
