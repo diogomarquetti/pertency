@@ -6,6 +6,7 @@ import { ChevronRight, HelpCircle, LogOut, Menu, User } from "lucide-react";
 
 import { cn, getInitials } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -95,6 +96,9 @@ export function AppTopbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+        {/* Banco de desenvolvimento (docs/ambientes.md); nunca aparece no piloto. */}
+        {process.env.NEXT_PUBLIC_SELO_DEV === "1" && <Badge variant="warning">DEV</Badge>}
+
         {actions && <PageActionButtons actions={actions} className="hidden md:flex" />}
 
         {notificacoes && <NotificacoesMenu inicial={notificacoes} />}
