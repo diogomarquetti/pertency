@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAI · Blueprint do semestre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Pertency tokens (tokens.css v0.1.0) — não redefinir ===== */
+:root{
+  --blue-100:#99CEFF; --blue-500:#2E9AFF; --blue-700:#005FB8; --blue-900:#001A62; --navy-bg:#000E38;
+  --bg:#FAFBFC; --surface:#FFFFFF; --ink:#0F1B2D; --muted:#64748B; --line:#E4E9EF;
+  --brand:#2E9AFF; --brand-tint:#EAF4FF; --brand-ink:#103A63;
+  --r-sm:9px; --r-md:14px; --r-lg:22px; --r-full:9999px;
+  --font-sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --text-title:700 34px/1.15 var(--font-sans);
+  --text-subtitle:700 24px/1.2 var(--font-sans);
+  --text-highlight:700 16px/1.3 var(--font-sans);
+  --text-body:400 15px/1.6 var(--font-sans);
+  --text-caption:500 12.5px/1.4 var(--font-sans);
+  --space-1:8px; --space-2:16px; --space-3:24px; --space-4:32px; --space-5:40px; --space-6:48px;
+  --shadow-sm:0 1px 2px rgba(15,27,45,.06); --shadow-md:0 8px 24px -8px rgba(15,27,45,.16);
+  --ease-standard:cubic-bezier(.4,0,.2,1); --duration-base:200ms;
+}
+/* ===== Tokens de status — DRAFT (proposta da homepage de pendências, ainda não no tokens.json) ===== */
+:root{
+  --danger:#B42318; --danger-tint:#FEF3F2;
+  --warn:#B54708; --warn-tint:#FFFAEB; --warn-bar:#F79009;
+  --ok:#067647; --ok-tint:#ECFDF3;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:var(--text-body);-webkit-font-smoothing:antialiased}
+
+.page{padding:var(--space-4) var(--space-4) var(--space-6)}
+.head{max-width:1080px;margin-bottom:var(--space-3)}
+.eyebrow{font:var(--text-caption);color:var(--brand-ink);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--space-1)}
+h1{font:var(--text-title);margin:0 0 var(--space-1)}
+.lead{color:var(--muted);margin:0;max-width:760px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:var(--space-1);align-items:center;margin:var(--space-3) 0 var(--space-2)}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-full);padding:3px}
+.seg button{font:var(--text-caption);border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:var(--r-full);cursor:pointer;transition:all var(--duration-base) var(--ease-standard)}
+.seg button[aria-pressed="true"]{background:var(--brand-ink);color:#fff}
+.toggle{font:var(--text-caption);display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:var(--r-full);cursor:pointer}
+.toggle[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-tint);color:var(--brand-ink)}
+.hint{font:var(--text-caption);color:var(--muted);margin-left:auto}
+
+.legend{display:flex;flex-wrap:wrap;gap:var(--space-2);font:var(--text-caption);color:var(--muted);margin-bottom:var(--space-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* ===== Grid ===== */
+.scroller{overflow:auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-sm);max-height:calc(100vh - 120px)}
+table{border-collapse:separate;border-spacing:0;min-width:2120px;width:100%}
+th,td{vertical-align:top;text-align:left;border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:var(--space-2)}
+thead th{position:sticky;top:0;z-index:3;background:var(--surface);cursor:pointer;transition:background var(--duration-base) var(--ease-standard)}
+thead th:hover{background:var(--brand-tint)}
+thead th.corner{left:0;z-index:4;cursor:default;background:var(--surface)}
+thead th.corner:hover{background:var(--surface)}
+.stage-n{font:var(--text-caption);color:var(--brand);display:block;margin-bottom:4px}
+.stage-t{font:var(--text-highlight);display:block}
+.stage-hu{font:var(--text-caption);color:var(--muted);display:block;margin-top:4px}
+.stage-flag{display:inline-block;margin-top:8px;font:var(--text-caption);font-size:11.5px;padding:2px 8px;border-radius:var(--r-full);background:var(--warn-tint);color:var(--warn)}
+
+tbody th{position:sticky;left:0;z-index:2;background:var(--surface);width:200px;min-width:200px}
+.lane-t{font:var(--text-highlight);font-size:14px;display:block}
+.lane-d{font:var(--text-caption);color:var(--muted);display:block;margin-top:4px;font-weight:400}
+td{width:240px;min-width:240px;font-size:13.5px;line-height:1.5}
+td ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+td li{position:relative;padding-left:12px}
+td li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--line)}
+td .empty{color:var(--line)}
+
+/* Lanes com fundo */
+tr.lane-familia td, tr.lane-familia th{background:#FCFDFE}
+tr.lane-sistema td, tr.lane-sistema th, tr.lane-dados td, tr.lane-dados th{background:#F6F8FA}
+tr.lane-dores td{background:var(--danger-tint)}
+tr.lane-dores th{background:var(--danger-tint)}
+tr.lane-dores td li::before{background:var(--danger)}
+tr.lane-oport td{background:var(--brand-tint)}
+tr.lane-oport th{background:var(--brand-tint)}
+tr.lane-oport td li::before{display:none}
+tr.lane-oport td li{padding-left:0}
+
+/* Linhas divisórias do blueprint */
+tr.divider td{padding:0;border-bottom:0;background:var(--surface)}
+tr.divider th{padding:6px var(--space-2);border-bottom:0}
+.divline{height:0;border-top:2px dashed var(--blue-100);margin:14px 0}
+.divider .divlabel{font:var(--text-caption);font-size:11.5px;color:var(--blue-700);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+
+/* Status */
+.status-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.st{font:var(--text-caption);padding:4px 10px;border-radius:var(--r-full);border:1px solid transparent;white-space:nowrap}
+.st-none{color:var(--muted);border-color:var(--line);border-style:dashed}
+.st-elab{background:#F1F4F8;color:var(--ink)}
+.st-vig{background:var(--ok-tint);color:var(--ok)}
+.st-rev{background:var(--warn-tint);color:var(--warn)}
+.st-enc{background:var(--brand-ink);color:#fff}
+.st-int{background:var(--danger-tint);color:var(--danger);border-color:var(--danger);border-style:dashed}
+.arrow{color:var(--muted);font-size:12px}
+
+/* Chips de referência */
+.c{display:inline-block;font:500 11px/1.5 var(--font-sans);padding:0 6px;border-radius:6px;margin:0 1px;vertical-align:1px;white-space:nowrap}
+.c-hu{background:#F1F4F8;color:var(--muted)}
+.c-gap{background:var(--warn-tint);color:var(--warn)}
+.c-po{background:#FFF;color:var(--warn);border:1px solid #F5D7B5}
+.c-ia{background:var(--brand);color:#fff}
+.c-code{white-space:normal;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;background:#fff;color:var(--brand-ink);border:1px solid var(--blue-100)}
+
+/* Cartões de oportunidade */
+.op{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;box-shadow:var(--shadow-sm);transition:all var(--duration-base) var(--ease-standard)}
+.op-k{display:block;font:var(--text-caption);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.op-svc .op-k{color:var(--brand-ink)}
+.op-ia{border-color:var(--brand)}
+.op-ia .op-k{color:var(--brand)}
+.op-pend .op-k{color:var(--warn)}
+
+/* Estados de filtro */
+body.f-dores tr:not(.lane-dores):not(.lane-status):not(.divider-keep) td{opacity:.28}
+body.f-oport tr:not(.lane-oport):not(.lane-status):not(.divider-keep) td{opacity:.28}
+body.f-dores tr.divider, body.f-oport tr.divider{opacity:.4}
+body.ia-on .op:not(.op-ia){opacity:.35}
+body.ia-on .c-ia{box-shadow:0 0 0 3px var(--brand-tint)}
+td.col-focus, th.col-focus{box-shadow:inset 0 0 0 2px var(--brand)}
+body.has-focus td:not(.col-focus){opacity:.35}
+body.has-focus thead th:not(.col-focus):not(.corner) > *{opacity:.45}
+
+/* Rodapé */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--space-2);margin-top:var(--space-3);max-width:1280px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--space-2) var(--space-3)}
+.note h3{font:var(--text-highlight);margin:0 0 6px}
+.note p{margin:0;color:var(--muted);font-size:14px}
+
+@media (max-width:720px){
+  .page{padding:var(--space-2)}
+  h1{font:var(--text-subtitle)}
+  tbody th{width:150px;min-width:150px}
+  .hint{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="head">
+    <div class="eyebrow">Pertency · PAI · Design de serviço</div>
+    <h1>Blueprint do semestre do PAI</h1>
+    <p class="lead">Mostra o ciclo completo de um PAI, da preparação do semestre até o PDF e o PAI seguinte, com o papel de cada ator, o que o sistema faz nos bastidores, os pontos de dor das histórias como estão escritas e as oportunidades. As referências (L1, Borda 4, P.O 7, IA3) apontam para o doc <em>pertency-pai-analise.md</em> no projeto.</p>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="Filtros">
+    <div class="seg" id="seg">
+      <button aria-pressed="true" data-f="all">Tudo</button>
+      <button aria-pressed="false" data-f="dores">Pontos de dor</button>
+      <button aria-pressed="false" data-f="oport">Oportunidades</button>
+    </div>
+    <button class="toggle" id="iaToggle" aria-pressed="false">✦ Destacar IA</button>
+    <span class="hint">Clique no título de uma etapa para focar a coluna.</span>
+  </div>
+
+  <div class="legend">
+    <span><span class="st st-elab">Em elaboração</span></span>
+    <span><span class="st st-vig">Vigente</span></span>
+    <span><span class="st st-rev">Em revisão</span></span>
+    <span><span class="st st-enc">Encerrado</span></span>
+    <span><span class="st st-int">Interrompido · proposta</span></span>
+    <span><span class="c c-hu">HU-01</span> história</span>
+    <span><span class="c c-gap">L1</span> lacuna / borda</span>
+    <span><span class="c c-po">P.O 7</span> pergunta ao P.O</span>
+    <span><span class="c c-ia">IA3</span> oportunidade de IA</span>
+    <span><span class="c c-code">pendencia</span> tipo de pendência na homepage</span>
+  </div>
+
+  <div class="scroller">
+    <table id="bp" aria-label="Blueprint do semestre do PAI"></table>
+  </div>
+
+  <section class="notes">
+    <div class="note">
+      <h3>Momento crítico: vigência cotidiana</h3>
+      <p>É a etapa mais longa e a que mais se repete. Se o registro processual for pesado, o PAI vira documento de início e fim de semestre, e a revisão, o fechamento e a síntese perdem a base. O modo aula e o registro por voz atacam isso.</p>
+    </div>
+    <div class="note">
+      <h3>Maior esforço: elaboração</h3>
+      <p>Escrever objetivos individualizados conectados ao currículo é a tarefa mais difícil. Partir da Avaliação de Ingresso e ter rascunhos sugeridos reduz o tempo sem tirar a autoria do professor.</p>
+    </div>
+    <div class="note">
+      <h3>Quem fica de fora hoje: a família</h3>
+      <p>A família participa da elaboração, mas não recebe nada de volta: nem combinados, nem devolutiva do semestre. Uma devolutiva simples fecha o ciclo sem dar à família acesso de edição.</p>
+    </div>
+    <div class="note">
+      <h3>Princípio da IA</h3>
+      <p>A IA sugere, o profissional aceita ou edita, e o aceite fica auditado. Nada clínico e nada gravado sem ação humana. Depende antes de uma decisão de LGPD (P.O 22).</p>
+    </div>
+  </section>
+</div>
+
+<script>
+const stages = [
+  { n:"01", t:"Preparação do semestre", hu:"Pré-condições da HU-01", flag:null },
+  { n:"02", t:"Abertura do PAI", hu:"HU-01 · HU-02 · HU-28", flag:null },
+  { n:"03", t:"Elaboração", hu:"HU-03 a HU-08 · HU-21", flag:"Maior esforço" },
+  { n:"04", t:"Validação", hu:"HU-09 · HU-37", flag:null },
+  { n:"05", t:"Vigência cotidiana", hu:"HU-10 · HU-11 · HU-20 · HU-21", flag:"Momento crítico" },
+  { n:"06", t:"Revisão", hu:"HU-12 a HU-19", flag:null },
+  { n:"07", t:"Fechamento", hu:"HU-20 · HU-23 a HU-25", flag:null },
+  { n:"08", t:"Documento e continuidade", hu:"HU-26 a HU-30", flag:null }
+];
+
+const lanes = [
+  { id:"status", t:"Status do PAI", d:"Máquina de estados (HU-36)" },
+  { id:"familia", t:"Estudante e família", d:"Quem o PAI atende" },
+  { divider:"Linha de interação" },
+  { id:"pedagogo", t:"Pedagogo(a)", d:"Cria, valida, coordena" },
+  { id:"professores", t:"Professores", d:"Regentes, Arte, Educação Física" },
+  { id:"multi", t:"Equipe multiprofissional", d:"Contribui, não edita" },
+  { id:"gestao", t:"Direção, Secretaria e Administrador", d:"Consultam e dão suporte" },
+  { divider:"Linha de visibilidade" },
+  { id:"sistema", t:"Pertency · bastidores", d:"Regras, estados, auditoria" },
+  { id:"dados", t:"Dados e cadastros de suporte", d:"De onde vem a informação" },
+  { divider:"Leitura de design" },
+  { id:"dores", t:"Pontos de dor", d:"Nas histórias como estão escritas" },
+  { id:"oport", t:"Oportunidades", d:"Serviço · IA · Pendência" }
+];
+
+// Cada célula: lista de itens. Na lane "oport", itens são [tipo, texto] com tipo svc | ia | pend.
+const cells = {
+  status: [
+    [],
+    ["Em elaboração"],
+    ["Em elaboração"],
+    ["Em elaboração","Vigente"],
+    ["Vigente"],
+    ["Vigente","Em revisão","Vigente"],
+    ["Vigente","Encerrado","|","Interrompido"],
+    ["Encerrado","|","Em elaboração"]
+  ],
+  familia: [
+    ["Matrícula e Dados escolares já efetivados. Nada a fazer."],
+    ["Ainda não envolvida."],
+    ["Encontro com a escola: traz informações, prioridades e expectativas e firma combinados HU-04.","Pode não comparecer, e não há como registrar a tentativa Borda 6."],
+    ["Não recebe os combinados nem um resumo do plano."],
+    ["Sem contato estruturado. Novos encontros podem ser registrados a qualquer momento HU-04."],
+    ["Não é informada de mudanças no plano."],
+    ["Não há devolutiva do semestre prevista."],
+    ["Aparece em participantes e assinaturas do PDF HU-26.","Não recebe uma versão acessível do documento."]
+  ],
+  pedagogo: [
+    ["Confere quais estudantes estão aptos a ter PAI (vínculo, turma, profissionais), sem uma visão pronta para isso."],
+    ["Busca o estudante por nome ou matrícula, confere o resumo e cria o PAI, um por vez HU-01.","Se já existir PAI no período, é levado ao existente."],
+    ["Conduz o Mapeamento (potencialidades e dificuldades) HU-03.","Conduz o encontro com a família.","Acompanha o preenchimento de cada professor."],
+    ["Clica em Tornar Vigente, vê as pendências e cobra quem falta HU-09."],
+    ["Consulta o PAI vigente e acompanha registros e contribuições HU-10."],
+    ["Inicia a revisão com motivo HU-13 e valida as alterações para voltar a Vigente HU-19."],
+    ["Confere pendências e encerra. A versão final fica congelada HU-23 HU-24."],
+    ["Gera o PDF no modelo SEED HU-26.","Abre o PAI do semestre seguinte HU-28."]
+  ],
+  professores: [
+    ["Vinculados à turma pelo Administrador: por componente (EF), turma inteira (EI) ou área/eixo (EJA). Não existe papel Regente 1 / Regente 2 L1."],
+    ["Ainda não atuam. Passam a ver o PAI depois de criado."],
+    ["Cada um cria os próprios objetivos: referência curricular → objetivo → nível → estratégia HU-05 a HU-08.","Edita só o próprio escopo HU-32."],
+    ["Completam o que falta quando o Pedagogo(a) sinaliza."],
+    ["Registram R/RP/NR + observação por objetivo, ao longo do semestre HU-11.","Um registro por vez: estudante → objetivo → data → resposta."],
+    ["Revisam objetivo, nível ou estratégia HU-14 a HU-16, incluem objetivos HU-17 ou encerram HU-18.","Podem \"propor revisão\", mas não há fluxo para isso Borda 4."],
+    ["Completam registros e escrevem Ser/Fazer/Aprender/Pertencer HU-20."],
+    ["No semestre seguinte, recomeçam do zero (continuidade é P2) HU-29."]
+  ],
+  multi: [
+    ["Perfis multiprofissionais ainda não existem em Usuários L7."],
+    [],
+    ["Podem registrar contribuições desde a elaboração HU-21."],
+    [],
+    ["Registram contribuições: data, área, contribuição, implicações, recomendações HU-21.","Campos pedagógicos ficam só leitura HU-22."],
+    ["As recomendações podem motivar uma revisão, mas não editam o plano."],
+    ["Fecham as contribuições do semestre."],
+    []
+  ],
+  gestao: [
+    ["Secretaria regulariza Dados escolares.","Administrador fecha os vínculos professor–turma e define o pedagogo de referência L2."],
+    ["Consultam HU-34 HU-35."],
+    ["Direção acompanha."],
+    ["Consultam o PAI vigente."],
+    ["Consultam HU-10."],
+    ["Consultam o histórico de alterações HU-30."],
+    ["Consultam. Secretaria precisa saber de transferências que interrompem o PAI Borda 1."],
+    ["Secretaria arquiva e consulta. Direção usa institucionalmente."]
+  ],
+  sistema: [
+    ["Calcula a aptidão: vínculo ativo + turma + período.","Depende de um calendário com semestres, que não existe L3."],
+    ["Verifica duplicidade (estudante + vínculo + ano + semestre).","Carrega a identificação dos cadastros, só leitura.","Registra a auditoria da criação HU-31."],
+    ["ID permanente por objetivo.","Filtra a referência curricular pela oferta HU-06.","Escrita por autoria (RLS) L6.","Progresso documental HU-37."],
+    ["Checa os requisitos mínimos, bloqueia e lista as pendências.","Audita quem validou."],
+    ["Registro processual não gera versão HU-12.","Mantém ordem cronológica."],
+    ["Preserva valor anterior e novo.","ID do objetivo nunca muda.","Objetivo é encerrado, nunca excluído.","Inclusão marcada como posterior."],
+    ["Checagem de encerramento HU-23.","Bloqueio total de edição HU-25.","Congela a identificação usada."],
+    ["PDF A4 na sequência SEED, sem truncar HU-27.","Novo PAI com novo ID, e o anterior fica preservado.","Linha do tempo HU-30."]
+  ],
+  dados: [
+    ["Estudantes, Dados escolares, Turmas, Usuários, ofertas_config.","Calendário escolar (não existe)."],
+    ["Nome, nascimento, idade, foto, oferta, organização, turma, etapa L4, profissionais."],
+    ["Matriz curricular da turma.","Catálogo de habilidades do EF e objetivos da EJA L5.","Avaliação de Ingresso (existe, mas não está conectada)."],
+    [],
+    ["Registros processuais.","Contribuições (mesmo padrão da Avaliação de Ingresso)."],
+    ["Versões do PAI e histórico por objetivo (mesmo padrão da retificação da Avaliação)."],
+    ["Versão final do documento."],
+    ["Modelo SEED oficial (ainda não recebido) P.O 18.","Documentos do estudante."]
+  ],
+  dores: [
+    ["Não há visão de \"quem está pronto para ter PAI\".","Regente 1/2, pedagogo de referência e semestre não existem no modelo L1 L2 L3."],
+    ["Criação unitária para dezenas de estudantes por semestre.","Os bloqueios só aparecem no fim do fluxo, um estudante por vez."],
+    ["Escrever objetivo individualizado é a parte mais difícil.","A Avaliação de Ingresso não aparece.","Níveis SEED indefinidos P.O 7.","Família ausente trava o PAI Borda 6."],
+    ["As pendências só aparecem ao tentar validar, e o Pedagogo(a) vira cobrador."],
+    ["Registro unitário pesa para quem tem várias turmas: é o maior risco de abandono.","R/RP/NR sem legenda P.O 8."],
+    ["Só o Pedagogo(a) abre revisão.","Não se sabe se o registro processual continua durante a revisão Borda 5.","Revisão sem mudança não tem saída Borda 7."],
+    ["Síntese qualitativa escrita do zero no fim do semestre.","Frequência mínima de registro indefinida P.O 15.","PAI ainda em elaboração no fim do semestre Borda 8.","Transferência sem status Borda 1."],
+    ["Modelo SEED não recebido.","Continuidade só em P2, e o professor redigita o que continua."]
+  ],
+  oport: [
+    [["pend","`pai_profissional_ausente` e `pai_pendencia_cadastral` antes da abertura."],["svc","Checklist de prontidão do semestre no painel do Administrador."]],
+    [["svc","Abertura em lote por turma, com prévia de aptos e bloqueados e o motivo de cada bloqueio."],["pend","`pai_nao_criado` para o Pedagogo(a)."]],
+    [["svc","Painel de referência da Avaliação de Ingresso no primeiro PAI (só consulta)."],["ia","IA1 · Rascunho de objetivos a partir do Mapeamento + referência curricular."],["ia","IA2 · Sugestão de estratégias cruzando necessidades e apoios da avaliação."],["svc","Registrar \"tentativa de contato\" com a família."],["pend","`objetivo_incompleto` para o professor dono."]],
+    [["svc","Progresso visível durante a elaboração (avaliar subir a HU-37 para o MVP)."],["ia","IA7 · Segunda leitura antes de tornar vigente."],["ia","IA8 · Resumo dos combinados para a família."]],
+    [["svc","Modo aula mobile: turma × objetivos do componente, um toque em R/RP/NR."],["ia","IA3 · Registro por voz com sugestão de R/RP/NR."],["ia","IA5 · Sinal de revisão por NR repetido (pode ser só regra)."],["pend","`objetivo_sem_registro` e `objetivo_sinal_revisao`."]],
+    [["pend","`revisao_solicitada` (professor propõe) e `revisao_aguardando_validacao`."],["svc","Comparação antes/depois na tela de validação da revisão."],["svc","Cancelar revisão sem alterações."]],
+    [["ia","IA4 · Rascunho de Ser/Fazer/Aprender/Pertencer a partir dos registros do semestre."],["pend","`pai_encerramento_proximo`."],["svc","Status Interrompido, disparado pela transferência em Dados escolares."],["svc","Devolutiva do semestre para a família."]],
+    [["svc","PDF ligado à versão e arquivado em Documentos do estudante (mesmo padrão da Avaliação)."],["ia","IA6 · Continuidade: classifica os objetivos em alcançado, continuar ou revisar."],["svc","Abertura em lote do semestre seguinte."]]
+  ]
+};
+
+const stClass = {"Em elaboração":"st-elab","Vigente":"st-vig","Em revisão":"st-rev","Encerrado":"st-enc","Interrompido":"st-int"};
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function chips(s){
+  let h = esc(s);
+  h = h.replace(/`([^`]+)`/g,'<span class="c c-code">$1</span>');
+  h = h.replace(/\b(HU-\d{2})(?: a (HU-\d{2}))?\b/g,(m,a,b)=>'<span class="c c-hu">'+(b?a+'–'+b.slice(3):a)+'</span>');
+  h = h.replace(/\b(L\d)\b/g,'<span class="c c-gap">$1</span>');
+  h = h.replace(/(Borda \d+)/g,'<span class="c c-gap">$1</span>');
+  h = h.replace(/(P\.O \d+)/g,'<span class="c c-po">$1</span>');
+  h = h.replace(/\b(IA\d)\b/g,'<span class="c c-ia">$1</span>');
+  h = h.replace(/(<\/span>)\.$/,'$1');
+  return h;
+}
+
+function render(){
+  const tb = document.getElementById("bp");
+  let html = '<thead><tr><th class="corner"><span class="stage-n">Etapas →</span><span class="lane-d">Atores ↓</span></th>';
+  stages.forEach((s,i)=>{
+    html += `<th data-col="${i}" scope="col"><span class="stage-n">${s.n}</span><span class="stage-t">${s.t}</span><span class="stage-hu">${s.hu}</span>${s.flag?`<span class="stage-flag">${s.flag}</span>`:""}</th>`;
+  });
+  html += '</tr></thead><tbody>';
+  lanes.forEach(l=>{
+    if(l.divider){
+      html += `<tr class="divider"><th><span class="divlabel">${l.divider}</span></th>${stages.map((_,i)=>`<td data-col="${i}"><div class="divline"></div></td>`).join("")}</tr>`;
+      return;
+    }
+    html += `<tr class="lane-${l.id}"><th scope="row"><span class="lane-t">${l.t}</span><span class="lane-d">${l.d}</span></th>`;
+    cells[l.id].forEach((items,i)=>{
+      let inner = "";
+      if(!items.length){ inner = '<span class="empty">—</span>'; }
+      else if(l.id==="status"){
+        inner = '<div class="status-row">' + items.map((x,k)=>{
+          if(x==="|") return '<span class="arrow">ou</span>';
+          const arrow = (k>0 && items[k-1]!=="|") ? '<span class="arrow">→</span>' : '';
+          return arrow + `<span class="st ${stClass[x]}">${x}</span>`;
+        }).join("") + '</div>';
+      }
+      else if(l.id==="oport"){
+        const lab = {svc:"Serviço", ia:"IA", pend:"Pendência"};
+        inner = '<ul>' + items.map(([k,t])=>`<li><span class="op op-${k}"><span class="op-k">${k==="ia"?"✦ ":""}${lab[k]}</span>${chips(t)}</span></li>`).join("") + '</ul>';
+      }
+      else { inner = '<ul>' + items.map(t=>`<li>${chips(t)}</li>`).join("") + '</ul>'; }
+      html += `<td data-col="${i}">${inner}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  tb.innerHTML = html;
+}
+render();
+
+// Filtros
+document.querySelectorAll("#seg button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll("#seg button").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+    document.body.classList.remove("f-dores","f-oport");
+    if(b.dataset.f!=="all") document.body.classList.add("f-"+b.dataset.f);
+  });
+});
+const ia = document.getElementById("iaToggle");
+ia.addEventListener("click",()=>{
+  const on = ia.getAttribute("aria-pressed")!=="true";
+  ia.setAttribute("aria-pressed", on);
+  document.body.classList.toggle("ia-on", on);
+});
+
+// Foco de coluna
+let focus = null;
+document.querySelectorAll("thead th[data-col]").forEach(th=>{
+  th.addEventListener("click",()=>{
+    const c = th.dataset.col;
+    document.querySelectorAll(".col-focus").forEach(e=>e.classList.remove("col-focus"));
+    if(focus===c){ focus=null; document.body.classList.remove("has-focus"); return; }
+    focus = c;
+    document.querySelectorAll(`[data-col="${c}"]`).forEach(e=>e.classList.add("col-focus"));
+    document.body.classList.add("has-focus");
+  });
+});
+</script>
+</body>
+</html>
